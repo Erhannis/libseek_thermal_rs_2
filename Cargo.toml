@@ -1,0 +1,10 @@
+[package]
+name = "libseek_thermal_rs"
+version = "0.1.0"
+edition = "2024"
+
+[dependencies]
+env_logger = "0.11.8"
+interpol = "0.2.1"
+log = { version = "0.4.29", features = ["max_level_trace"] }
+rusb = "0.9.4"
