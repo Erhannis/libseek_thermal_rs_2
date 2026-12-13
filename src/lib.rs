@@ -1,4 +1,5 @@
 mod seek_device;
+mod seek_cam;
 
 #[cfg(test)]
 mod tests {

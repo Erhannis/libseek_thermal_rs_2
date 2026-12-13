@@ -3,7 +3,7 @@ use byte_slice_cast::AsMutByteSlice;
 use log::{debug, error};
 use rusb::{Context, Device, DeviceHandle, Direction, GlobalContext};
 
-enum DeviceCommand {
+pub enum DeviceCommand {
      BEGIN_MEMORY_WRITE              = 82,
      COMPLETE_MEMORY_WRITE           = 81,
      GET_BIT_DATA                    = 59,
@@ -43,7 +43,9 @@ enum DeviceCommand {
      WRITE_MEMORY_DATA               = 80,
 }
 
-trait SeekDevice {
+//THINK Should I do Result instead of bool?
+
+pub trait SeekDevice {
 // public:
     /*
      *  Constructor
@@ -78,7 +80,7 @@ trait SeekDevice {
      *  data:       configuration data to send
      *  Returns true on success
      */
-    fn request_set(&self, command: u8, data: &mut Vec<u8>) -> bool;
+    fn request_set(&self, command: DeviceCommand, data: &mut Vec<u8>) -> bool;
 
     /*
      *  vendor specific requests for getting data
@@ -86,7 +88,7 @@ trait SeekDevice {
      *  data:       will be filled with retrieved configuration data
      *  Returns true on success
      */
-    fn request_get(&self, command: u8, data: &mut Vec<u8>) -> bool;
+    fn request_get(&self, command: DeviceCommand, data: &mut Vec<u8>) -> bool;
 
     /*
      *  get a raw camera frame previously requested
@@ -234,12 +236,12 @@ impl SeekDevice for SeekDevice_s {
         return self.m_is_opened;
     }
 
-    fn request_set(&self, command: u8, data: &mut Vec<u8>) -> bool {
-        return self.control_transfer(Direction::Out, command, 0, 0, data);
+    fn request_set(&self, command: DeviceCommand, data: &mut Vec<u8>) -> bool {
+        return self.control_transfer(Direction::Out, command as u8, 0, 0, data);
     }
 
-    fn request_get(&self, command: u8, data: &mut Vec<u8>) -> bool {
-        return self.control_transfer(Direction::In, command, 0, 0, data);
+    fn request_get(&self, command: DeviceCommand, data: &mut Vec<u8>) -> bool {
+        return self.control_transfer(Direction::In, command as u8, 0, 0, data);
     }
 
     fn fetch_frame(&self, buffer: &mut Vec<u16>, size: usize, request_size: usize) -> bool {
